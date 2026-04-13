@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welkit – AI Marketing Studio v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #07070f;
+  --bg2:     #0d0d1a;
+  --bg3:     #12121f;
+  --bg4:     #171728;
+  --border:  #1c1c30;
+  --border2: #252540;
+  --border3: #2e2e55;
+  --text:    #eeeaf8;
+  --text2:   #8e8ab0;
+  --text3:   #4a4870;
+  --accent:  #6c5ce7;
+  --accent2: #00cec9;
+  --accent3: #fd79a8;
+  --gold:    #fdcb6e;
+  --radius:  10px;
+  --glow:    0 0 20px rgba(108,92,231,0.15);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* TOPBAR */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;height:50px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg);
+  flex-shrink:0;
+  position:relative;
+}
+.topbar::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(108,92,231,0.4),transparent);
+}
+.t-left{display:flex;align-items:center;gap:10px;}
+.wlogo{display:flex;align-items:center;gap:8px;}
+.wlogo-icon{
+  width:28px;height:28px;border-radius:7px;
+  background:linear-gradient(135deg,#6c5ce7,#00cec9);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:12px;color:#fff;letter-spacing:-0.5px;
+  box-shadow:0 2px 12px rgba(108,92,231,0.4);
+}
+.wlogo-text{font-size:14px;font-weight:700;color:var(--text);letter-spacing:-0.4px;}
+.wlogo-text em{color:var(--accent);font-style:normal;}
+.divider-v{width:1px;height:16px;background:var(--border2);}
+.brand-shield{
+  display:flex;align-items:center;gap:5px;
+  font-size:10.5px;color:var(--accent2);
+  background:rgba(0,206,201,0.07);border:1px solid rgba(0,206,201,0.18);
+  padding:3px 10px;border-radius:20px;letter-spacing:0.01em;
+}
+.brand-shield::before{content:'🔒';font-size:10px;}
+.t-right{display:flex;align-items:center;gap:8px;}
+.version-tag{
+  font-size:10px;font-family:'JetBrains Mono',monospace;
+  color:var(--text3);background:var(--bg3);
+  border:1px solid var(--border);padding:2px 8px;border-radius:4px;
+}
+
+/* LANG TOGGLE */
+.lang-toggle{
+  display:flex;align-items:center;
+  background:var(--bg3);border:1px solid var(--border2);
+  border-radius:8px;padding:3px;gap:2px;
+}
+.lang-btn{
+  padding:3px 11px;border-radius:5px;font-size:11.5px;font-weight:500;
+  cursor:pointer;border:none;background:transparent;
+  color:var(--text3);transition:all 0.15s;font-family:inherit;
+}
+.lang-btn.active{background:var(--accent);color:#fff;box-shadow:0 1px 8px rgba(108,92,231,0.4);}
+
+/* LAYOUT */
+.app-body{
+  display:grid;grid-template-columns:300px 1fr;
+  flex:1;min-height:0;overflow:hidden;
+}
+
+/* SIDEBAR */
+.sidebar{
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.sidebar-scroll{
+  flex:1;overflow-y:auto;padding:14px;
+  display:flex;flex-direction:column;gap:16px;
+}
+.sidebar-scroll::-webkit-scrollbar{width:3px;}
+.sidebar-scroll::-webkit-scrollbar-thumb{background:var(--border3);border-radius:2px;}
+
+.s-label{
+  font-size:9.5px;font-weight:600;letter-spacing:0.12em;
+  text-transform:uppercase;color:var(--text3);margin-bottom:7px;
+}
+
+/* CHAT */
+.chat-box{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius);padding:10px;
+  display:flex;flex-direction:column;gap:7px;
+  max-height:200px;overflow-y:auto;
+}
+.chat-box::-webkit-scrollbar{width:3px;}
+.chat-box::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.msg{
+  padding:8px 11px;border-radius:8px;
+  font-size:12px;line-height:1.55;max-width:92%;
+}
+.msg.bot{background:var(--bg3);color:var(--text2);align-self:flex-start;border:1px solid var(--border);}
+.msg.user{background:rgba(108,92,231,0.15);color:#c2bcff;align-self:flex-end;border:1px solid rgba(108,92,231,0.25);}
+.msg.sys{
+  background:rgba(0,206,201,0.06);color:var(--accent2);
+  font-size:10.5px;align-self:center;text-align:center;
+  border:1px solid rgba(0,206,201,0.15);width:100%;max-width:100%;
+}
+.msg.thinking{color:var(--text3);font-style:italic;background:var(--bg3);border:1px solid var(--border);}
+
+/* INPUT */
+.input-wrap{
+  display:flex;gap:7px;padding:10px 14px 12px;
+  border-top:1px solid var(--border);
+  background:var(--bg2);
+}
+.main-input{
+  flex:1;background:var(--bg);border:1px solid var(--border2);
+  border-radius:8px;padding:9px 12px;
+  font-size:12.5px;color:var(--text);outline:none;
+  font-family:inherit;resize:none;height:40px;
+  transition:border-color 0.15s;
+}
+.main-input:focus{border-color:rgba(108,92,231,0.5);box-shadow:0 0 0 3px rgba(108,92,231,0.08);}
+.main-input::placeholder{color:var(--text3);}
+.send-btn{
+  width:40px;height:40px;border-radius:8px;
+  background:var(--accent);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.15s;flex-shrink:0;
+  box-shadow:0 2px 10px rgba(108,92,231,0.35);
+}
+.send-btn:hover{background:#7d6ef0;transform:translateY(-1px);}
+.send-btn:active{transform:scale(0.95);}
+.send-btn:disabled{background:var(--border2);cursor:not-allowed;box-shadow:none;transform:none;}
+.send-btn svg{width:15px;height:15px;fill:#fff;}
+
+/* QUICK PROMPTS */
+.quick-list{display:flex;flex-direction:column;gap:5px;}
+.qbtn{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:8px 11px;
+  font-size:11.5px;color:var(--text2);cursor:pointer;
+  text-align:left;line-height:1.45;
+  transition:all 0.15s;font-family:inherit;
+}
+.qbtn:hover{border-color:rgba(108,92,231,0.35);color:var(--text);background:var(--bg3);box-shadow:var(--glow);}
+.qbtn .qicon{margin-right:5px;font-size:11px;}
+
+/* RULES BOX */
+.rules-box{
+  background:var(--bg);border:1px solid rgba(0,206,201,0.12);
+  border-radius:var(--radius);padding:11px;
+  display:flex;flex-direction:column;gap:7px;
+}
+.rule-row{display:flex;align-items:flex-start;gap:8px;}
+.rdot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:5px;}
+.rdot.r{background:#ff7675;}
+.rdot.g{background:var(--accent2);}
+.rdot.p{background:var(--accent);}
+.rule-text{font-size:11px;color:#5a7a74;line-height:1.45;}
+.rule-text strong{font-weight:500;}
+strong.red{color:#ff7675;}
+strong.grn{color:var(--accent2);}
+strong.prp{color:#a09aff;}
+
+/* SETTINGS */
+.settings-grid{display:flex;flex-direction:column;gap:9px;}
+.set-row{display:flex;flex-direction:column;gap:4px;}
+.set-lbl{font-size:10.5px;color:var(--text3);}
+.set-input,.set-select{
+  background:var(--bg);border:1px solid var(--border2);
+  border-radius:7px;padding:7px 11px;
+  font-size:12px;color:var(--text);
+  outline:none;font-family:inherit;width:100%;
+  transition:border-color 0.15s;
+}
+.set-select{cursor:pointer;}
+.set-input:focus,.set-select:focus{border-color:rgba(108,92,231,0.4);}
+.set-input::placeholder{color:var(--text3);}
+
+/* FORMAT CHIPS */
+.chips{display:flex;gap:5px;flex-wrap:wrap;}
+.chip{
+  background:var(--bg);border:1px solid var(--border);
+  border-radius:20px;padding:4px 13px;
+  font-size:11px;color:var(--text3);cursor:pointer;
+  transition:all 0.15s;font-weight:500;
+}
+.chip.active{border-color:rgba(108,92,231,0.5);color:var(--accent);background:rgba(108,92,231,0.1);}
+.chip:hover:not(.active){border-color:var(--border2);color:var(--text2);}
+
+/* QUALITY CHIPS */
+.quality-chips{display:flex;gap:5px;}
+.qchip{
+  flex:1;background:var(--bg);border:1px solid var(--border);
+  border-radius:8px;padding:6px 8px;
+  font-size:10.5px;color:var(--text3);cursor:pointer;
+  transition:all 0.15s;font-weight:500;text-align:center;
+}
+.qchip.active{border-color:rgba(253,203,110,0.5);color:var(--gold);background:rgba(253,203,110,0.08);}
+.qchip:hover:not(.active){border-color:var(--border2);color:var(--text2);}
+.qchip .qi{display:block;font-size:14px;margin-bottom:2px;}
+
+/* PREVIEW */
+.preview-pane{
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--bg);
+}
+.preview-top{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:11px 18px;border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.preview-label{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;}
+.p-actions{display:flex;gap:6px;}
+.p-btn{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:7px;padding:5px 13px;
+  font-size:11.5px;color:var(--text2);cursor:pointer;
+  transition:all 0.15s;font-family:inherit;
+}
+.p-btn:hover{color:var(--text);border-color:var(--border3);}
+.p-btn.prim{background:rgba(108,92,231,0.12);border-color:rgba(108,92,231,0.4);color:#a09aff;}
+.p-btn.prim:hover{background:rgba(108,92,231,0.2);}
+.p-btn.nb-btn{
+  background:rgba(253,203,110,0.08);border-color:rgba(253,203,110,0.3);
+  color:var(--gold);display:flex;align-items:center;gap:5px;
+}
+.p-btn.nb-btn:hover{background:rgba(253,203,110,0.15);}
+
+.preview-body{
+  flex:1;overflow:auto;padding:20px;
+  display:flex;align-items:flex-start;justify-content:center;
+}
+.preview-body::-webkit-scrollbar{width:4px;}
+.preview-body::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+.empty-view{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;text-align:center;
+  min-height:300px;width:100%;
+}
+.e-icon{
+  width:52px;height:52px;background:var(--bg2);
+  border:1px solid var(--border2);border-radius:14px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;
+}
+.e-title{font-size:14px;font-weight:500;color:var(--text3);}
+.e-sub{font-size:12px;color:var(--text3);max-width:250px;line-height:1.6;opacity:0.7;}
+.e-tips{
+  display:flex;flex-direction:column;gap:6px;max-width:300px;margin-top:8px;
+}
+.e-tip{
+  font-size:11px;color:var(--text3);background:var(--bg2);
+  border:1px solid var(--border);border-radius:8px;
+  padding:7px 12px;text-align:left;opacity:0.8;
+}
+.e-tip span{color:var(--accent2);}
+
+.gen-view{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:20px;min-height:300px;width:100%;
+}
+.spinner{
+  width:32px;height:32px;border:2px solid var(--border2);
+  border-top-color:var(--accent);border-radius:50%;
+  animation:spin 0.7s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+.gen-steps{display:flex;flex-direction:column;gap:6px;align-items:center;}
+.gstep{font-size:12px;color:var(--text3);transition:color 0.3s;}
+.gstep.on{color:var(--accent);}
+.gstep.ok{color:var(--accent2);}
+.gstep.ok::before{content:'✓ ';}
+.gen-note{
+  font-size:11px;color:var(--text3);text-align:center;max-width:200px;
+  opacity:0.6;line-height:1.5;
+}
+
+.frame-wrap{width:100%;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--border);}
+.frame-wrap iframe{width:100%;height:640px;border:none;display:block;background:#fff;}
+
+/* SEPARATOR */
+.sidebar-sep{height:1px;background:var(--border);margin:2px 0;}
+
+/* RESPONSIVE */
+@media(max-width:780px){
+  .app-body{grid-template-columns:1fr;}
+  .sidebar{max-height:50vh;}
+  body{overflow:auto;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="t-left">
+    <div class="wlogo">
+      <div class="wlogo-icon">W</div>
+      <span class="wlogo-text">Wel<em>kit</em></span>
+    </div>
+    <div class="divider-v"></div>
+    <span class="brand-shield" data-t='{"en":"Weltrade branding enforced","es":"Branding Weltrade obligatorio"}'></span>
+  </div>
+  <div class="t-right">
+    <span class="version-tag">v2.0 — enhanced</span>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('en')">🇬🇧 EN</button>
+      <button class="lang-btn" onclick="setLang('es')">🇪🇸 ES</button>
+    </div>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="app-body">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-scroll">
+
+      <!-- CHAT -->
+      <div>
+        <div class="s-label" data-t='{"en":"IB Request","es":"Solicitud IB"}'></div>
+        <div class="chat-box" id="chatBox">
+          <div class="msg sys" data-t='{"en":"🔒 Weltrade branding is mandatory on all materials","es":"🔒 El branding de Weltrade es obligatorio en todos los materiales"}'></div>
+          <div class="msg bot" id="welcomeMsg"></div>
+        </div>
+      </div>
+
+      <!-- QUICK PROMPTS -->
+      <div>
+        <div class="s-label" data-t='{"en":"Quick Templates","es":"Plantillas Rápidas"}'></div>
+        <div class="quick-list" id="quickList"></div>
+      </div>
+
+      <div class="sidebar-sep"></div>
+
+      <!-- SETTINGS -->
+      <div>
+        <div class="s-label" data-t='{"en":"Settings","es":"Configuración"}'></div>
+        <div class="settings-grid">
+          <div class="set-row">
+            <span class="set-lbl" data-t='{"en":"Anthropic API Key","es":"Clave API Anthropic"}'></span>
+            <input type="password" class="set-input" id="apiKey" placeholder="sk-ant-...">
+          </div>
+          <div class="set-row">
+            <span class="set-lbl" data-t='{"en":"IB Code","es":"Código IB"}'></span>
+            <input type="text" class="set-input" id="ibCode" placeholder="IB-WL-0000" value="IB-WL-0000">
+          </div>
+          <div class="set-row">
+            <span class="set-lbl" data-t='{"en":"Material language","es":"Idioma del material"}'></span>
+            <select class="set-select" id="matLang">
+              <option value="English">English</option>
+              <option value="Spanish">Spanish</option>
+              <option value="Turkish">Turkish</option>
+              <option value="Arabic">Arabic</option>
+              <option value="Portuguese">Portuguese</option>
+              <option value="Indonesian">Indonesian</option>
+              <option value="Thai">Thai</option>
+              <option value="Vietnamese">Vietnamese</option>
+              <option value="Chinese">Chinese</option>
+            </select>
+          </div>
+          <div class="set-row">
+            <span class="set-lbl" data-t='{"en":"Format","es":"Formato"}'></span>
+            <div class="chips">
+              <button class="chip active" onclick="setFmt(this,'flyer')">Flyer</button>
+              <button class="chip" onclick="setFmt(this,'banner')">Banner</button>
+              <button class="chip" onclick="setFmt(this,'social')">Social</button>
+              <button class="chip" onclick="setFmt(this,'email')">Email</button>
+            </div>
+          </div>
+          <div class="set-row">
+            <span class="set-lbl" data-t='{"en":"Visual quality / style","es":"Calidad visual / estilo"}'></span>
+            <div class="quality-chips">
+              <button class="qchip" onclick="setQuality(this,'standard')"><span class="qi">⚡</span>Fast</button>
+              <button class="qchip active" onclick="setQuality(this,'premium')"><span class="qi">✦</span>Premium</button>
+              <button class="qchip" onclick="setQuality(this,'ultra')"><span class="qi">💎</span>Ultra</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-sep"></div>
+
+      <!-- BRANDING RULES -->
+      <div>
+        <div class="s-label" data-t='{"en":"Branding Rules","es":"Reglas de Branding"}'></div>
+        <div class="rules-box">
+          <div class="rule-row">
+            <span class="rdot r"></span>
+            <span class="rule-text" data-t='{"en":"<strong class=red>Required:</strong> Weltrade logo on every material","es":"<strong class=red>Obligatorio:</strong> Logo Weltrade en cada material"}'></span>
+          </div>
+          <div class="rule-row">
+            <span class="rdot r"></span>
+            <span class="rule-text" data-t='{"en":"<strong class=red>Required:</strong> IB code must be visible","es":"<strong class=red>Obligatorio:</strong> Código IB debe ser visible"}'></span>
+          </div>
+          <div class="rule-row">
+            <span class="rdot g"></span>
+            <span class="rule-text" data-t='{"en":"<strong class=grn>Allowed:</strong> Custom colors, themes, layouts","es":"<strong class=grn>Permitido:</strong> Colores, temas y diseños personalizados"}'></span>
+          </div>
+          <div class="rule-row">
+            <span class="rdot p"></span>
+            <span class="rule-text" data-t='{"en":"<strong class=prp>Injected:</strong> Branding footer added automatically","es":"<strong class=prp>Inyectado:</strong> Footer de branding añadido automáticamente"}'></span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- INPUT -->
+    <div class="input-wrap">
+      <textarea class="main-input" id="msgInput" rows="1"
+        placeholder="Describe your marketing material..."
+        onkeydown="handleKey(event)"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="send()">
+        <svg viewBox="0 0 24 24"><path d="M2 12L22 2L12 22L10 14L2 12Z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- PREVIEW -->
+  <div class="preview-pane">
+    <div class="preview-top">
+      <span class="preview-label" id="previewLabel">— preview</span>
+      <div class="p-actions" id="pActions" style="display:none;">
+        <button class="p-btn" onclick="regen()"
+          data-t='{"en":"↺ Regenerate","es":"↺ Regenerar"}'></button>
+        <button class="p-btn nb-btn" id="nbBtn" onclick="openNanoBanana()" style="display:none;">
+          🍌 Nano Banana 2
+        </button>
+        <button class="p-btn prim" onclick="dl()"
+          data-t='{"en":"↓ Download HTML","es":"↓ Descargar HTML"}'></button>
+      </div>
+    </div>
+    <div class="preview-body" id="previewBody">
+      <div class="empty-view">
+        <div class="e-icon">✦</div>
+        <div class="e-title" data-t='{"en":"Awaiting request","es":"Esperando solicitud"}'></div>
+        <div class="e-sub" data-t='{"en":"Describe your material or pick a quick template.","es":"Describe tu material o elige una plantilla."}'></div>
+        <div class="e-tips">
+          <div class="e-tip"><span>💡 Tip:</span> Mention the market (Asia, LatAm, MENA) for culturally-tuned designs</div>
+          <div class="e-tip"><span>💡 Tip:</span> Specify a theme: dark luxury, neon fintech, clean minimal, bold energy</div>
+          <div class="e-tip"><span>💡 Tip:</span> Include the offer: "100% bonus", "up to $500 cashback"</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── STATE ─────────────────────────────────────────────────────────────────────
+let lang = 'en';
+let fmt  = 'flyer';
+let quality = 'premium';
+let generatedHTML = '';
+let lastPrompt = '';
+let lastNBPrompt = '';
+
+// Base64 logo (from original)
+const WELTRADE_LOGO = `data:image/png;base64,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`;
+
+// ─── TRANSLATIONS ───────────────────────────────────────────────────────────────
+const T = {
+  welcome: {
+    en: '✦ Ready. Describe your Weltrade marketing material — I\'ll generate a professional flyer, banner, or social post.',
+    es: '✦ Listo. Describe tu material de marketing para Weltrade — generaré un flyer, banner o publicación social profesional.'
+  },
+  placeholder: { en: 'e.g. 100% deposit bonus flyer, dark luxury theme, Arabic market...', es: 'ej. Flyer bono 100% depósito, tema oscuro lujoso, mercado árabe...' },
+  thinking: { en: '⏳ Generating...', es: '⏳ Generando...' },
+  done:     { en: '✦ Material ready. Download or regenerate below.', es: '✦ Material listo. Descarga o regenera abajo.' },
+  error:    { en: 'Connection error. Please try again.', es: 'Error de conexión. Intenta de nuevo.' },
+  gen1:     { en: 'Crafting visual layout...', es: 'Diseñando estructura visual...' },
+  gen2:     { en: 'Rendering premium design...', es: 'Renderizando diseño premium...' },
+  gen3:     { en: 'Injecting Weltrade branding...', es: 'Inyectando branding Weltrade...' },
+};
+
+const QUICK = {
+  en: [
+    { icon: '💰', text: '100% first deposit bonus flyer — dark luxury theme, Middle East market' },
+    { icon: '🤝', text: 'IB partner program invitation — high commission focus, professional fintech style' },
+    { icon: '📈', text: 'Copy trading promo flyer — modern gradient, LatAm market, Spanish copy' },
+    { icon: '💎', text: 'SyntX synthetic indices — neon futuristic theme, Asian market' },
+    { icon: '🎁', text: 'Welcome bonus campaign banner — bold colorful, global audience' },
+  ],
+  es: [
+    { icon: '💰', text: 'Flyer bono 100% primer depósito — tema oscuro lujoso, mercado Oriente Medio' },
+    { icon: '🤝', text: 'Invitación programa IB — alta comisión, estilo fintech profesional' },
+    { icon: '📈', text: 'Promo copy trading — degradado moderno, mercado LatAm' },
+    { icon: '💎', text: 'Índices sintéticos SyntX — tema neón futurista, mercado asiático' },
+    { icon: '🎁', text: 'Banner campaña bono bienvenida — colores audaces, audiencia global' },
+  ]
+};
+
+// ─── QUALITY SYSTEM PROMPTS ───────────────────────────────────────────────────
+function getSystemPrompt(ibCode, matLang) {
+  const fmtSizes = {
+    flyer:  '800×1050 px — portrait A4-style',
+    banner: '1200×400 px — horizontal leaderboard',
+    social: '1080×1080 px — square social post',
+    email:  '600 px wide — email-safe HTML'
+  };
+
+  const qualityInstructions = {
+    standard: 'DESIGN SPEED: standard quality. Clean layout, solid colors, clear hierarchy.',
+    premium: 'DESIGN QUALITY: premium. Use rich gradients, multi-layer backgrounds, glassmorphism panels, subtle noise textures, glowing elements, professional typography hierarchy. Think high-end financial advertising.',
+    ultra: 'DESIGN QUALITY: ULTRA. This must look like it was designed by a world-class agency. Use: complex layered backgrounds with mesh gradients + noise texture, glassmorphism cards with blur effects (backdrop-filter), multiple depth layers, cinematic color grading, micro-detail ornamental elements, animated subtle glow pulses (@keyframes), 3D-perspective card tilts (transform: perspective), elaborate typographic hierarchy with display fonts via @import, metallic/holographic text effects using SVG gradients or complex CSS gradients, premium spatial composition with overlapping elements. Every pixel must feel intentional and luxurious.'
+  };
+
+  return `You are an elite AI creative director specializing in premium financial marketing materials for Weltrade, an international forex/CFD broker.
+
+━━━ ABOUT WELTRADE ━━━
+International forex/CFD broker since 2006. 1M+ traders, 60,000+ IB partners, 40+ countries.
+Platforms: MT4/MT5, copy trading, SyntX synthetic indices, fast withdrawals, generous bonus programs.
+Brand feel: trustworthy, modern, international, aspirational.
+
+━━━ YOUR MISSION ━━━
+Generate a SINGLE, complete, self-contained HTML file.
+Return ONLY the HTML — no explanation, no markdown fences, no commentary. Just raw HTML starting with <!DOCTYPE html>.
+
+━━━ ${qualityInstructions[quality].toUpperCase()} ━━━
+
+━━━ FORMAT ━━━
+Format: ${fmt} — ${fmtSizes[fmt]}
+Language: ${matLang}
+
+━━━ VISUAL DESIGN SYSTEM ━━━
+
+BACKGROUNDS — choose ONE of these approaches based on the prompt's tone:
+• Dark luxury: Deep navy/midnight (#050a1f → #0a1535) with subtle gold accents
+• Vibrant energy: Bold electric blue gradient (#1a52c9 → #0097b2) with light rays
+• Neon fintech: Dark background (#080810) with cyan/purple neon glow trails
+• Premium minimal: Near-black (#0c0c14) with a single accent color
+• Rich cultural: Adapt to the target market (warm golds for MENA, deep reds for Asia)
+
+Always add at least ONE of:
+• Subtle noise/grain texture overlay (use SVG feTurbulence filter or CSS background-image with base64 data URI pattern)
+• Radial light source glow in a corner or center
+• Diagonal light sweep or geometric grid pattern at low opacity
+
+LAYOUT COMPOSITION:
+• Use CSS Grid or absolute positioning — no boring flex columns
+• Create DEPTH: foreground elements, mid-ground content, background texture = 3 distinct layers
+• Include at least one LARGE decorative element (oversized emoji at 100-200px, CSS-drawn shape, or SVG illustration)
+• Use OVERLAP: let elements break their containers, overlap each other
+• Asymmetry is encouraged — avoid centered-everything layouts
+
+TYPOGRAPHY RULES:
+• Import a premium Google Font — pick based on tone:
+  - Luxury: 'Playfair Display' or 'Cormorant Garamond'
+  - Modern/Tech: 'Space Grotesk' or 'Outfit' or 'Plus Jakarta Sans'
+  - Bold/Energy: 'Barlow Condensed' or 'Bebas Neue' or 'Anton'
+  - Professional: 'DM Sans' or 'Sora'
+• Main headline: 48–80px, bold, with letter-spacing
+• Key number/offer (e.g. "100%"): 90–140px, with glow/metallic CSS text effect
+• Use at minimum 3 distinct text sizes for clear hierarchy
+• All text must be highly legible on the background
+
+CSS EFFECTS (use generously for premium/ultra quality):
+• Glassmorphism: background:rgba(255,255,255,0.05); backdrop-filter:blur(20px); border:1px solid rgba(255,255,255,0.1)
+• Glow text: text-shadow: 0 0 30px rgba(PRIMARY_COLOR, 0.8), 0 0 60px rgba(PRIMARY_COLOR, 0.4)
+• Metallic text: background: linear-gradient(135deg, #fff 0%, #c0e0ff 40%, #fff 60%, #a0c0ff 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent
+• Layered box shadows: box-shadow: 0 4px 15px rgba(0,0,0,0.4), 0 0 40px rgba(PRIMARY,0.2)
+• Shine animation: @keyframes shine { from{background-position:200% center} to{background-position:-200% center} }
+
+━━━ MANDATORY WELTRADE ELEMENTS ━━━
+
+1. LOGO — top-left, always:
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 36" style="height:36px;width:auto;">
+  <rect width="32" height="32" rx="7" fill="white" opacity="0.95"/>
+  <text x="16" y="23" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="15" font-weight="900" fill="#1a52c9">W</text>
+  <text x="42" y="25" font-family="Arial,sans-serif" font-size="19" font-weight="700" fill="white">Weltrade</text>
+</svg>
+
+2. IB CODE BOX — prominent, styled, always visible:
+<div style="background:rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:10px 16px; display:inline-block; backdrop-filter:blur(10px);">
+  <div style="font-size:10px; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:3px;">IB Code</div>
+  <div style="font-size:20px; font-weight:700; color:#fff; font-family:monospace; letter-spacing:0.05em;">${ibCode}</div>
+</div>
+
+3. WEBSITE: "weltrade.com" must appear (footer or subtle placement)
+4. DISCLAIMER: small disclaimer text at bottom (risk warning for forex)
+
+━━━ CONTENT STRUCTURE (for flyer/social) ━━━
+TOP SECTION:
+  - Weltrade logo (top-left)
+  - Optional: "Limited offer" / badge (top-right)
+
+HERO SECTION:
+  - Large decorative visual element (emoji, CSS art, SVG icon)  
+  - Main headline — compelling, specific, benefit-driven
+  - Key offer value in HUGE metallic/glowing numbers
+
+DETAILS SECTION:
+  - 2–4 key benefit points (use icons: ✓ ★ → ◆)
+  - Expiry date field: "Valid until: [date or 'Limited time']"
+  - Min deposit: "Min. deposit: $XX"
+
+BOTTOM SECTION:
+  - IB code box
+  - CTA button (styled, glowing)
+  - App store badges (simple CSS pills: "App Store" and "Google Play")
+  - weltrade.com
+  - Disclaimer in 9px
+
+━━━ FOR BANNERS (1200×400) ━━━
+Use a horizontal split layout:
+LEFT: Large decorative element + logo
+CENTER/RIGHT: Headline + offer + IB code + CTA
+Keep vertical centered alignment
+
+━━━ TECHNICAL RULES ━━━
+• Inline CSS ONLY — no external stylesheets
+• NO external images — use emoji, SVG inline, or CSS shapes
+• Google Fonts via @import in <style> tag is allowed
+• All CSS filters/effects must be inline or in <style>
+• Document must be completely standalone — no dependencies
+• Use semantic HTML structure
+• Write REAL, compelling marketing copy — no placeholders except for date/deposit fields
+• The HTML must render beautifully in a browser at the exact dimensions specified
+
+━━━ CRITICAL OUTPUT FORMAT ━━━
+• Start your response with: <!DOCTYPE html>
+• NEVER use markdown code fences (triple backtick html or triple backtick)
+• Do NOT add any text before or after the HTML
+• First character must be < with nothing before it`;
+}
+
+// ─── INIT ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => { applyLang(); });
+
+function applyLang() {
+  document.querySelectorAll('[data-t]').forEach(el => {
+    try {
+      const raw = el.getAttribute('data-t');
+      const m = raw.match(new RegExp('"' + lang + '":\\s*"((?:[^"\\\\]|\\\\.)*)"'));
+      if (m) el.innerHTML = m[1].replace(/\\"/g, '"');
+    } catch(e) {}
+  });
+
+  document.getElementById('welcomeMsg').textContent = T.welcome[lang];
+  document.getElementById('msgInput').placeholder = T.placeholder[lang];
+
+  const ql = document.getElementById('quickList');
+  ql.innerHTML = '';
+  QUICK[lang].forEach(q => {
+    const b = document.createElement('button');
+    b.className = 'qbtn';
+    b.innerHTML = `<span class="qicon">${q.icon}</span>${q.text}`;
+    b.onclick = () => { document.getElementById('msgInput').value = q.text; send(); };
+    ql.appendChild(b);
+  });
+
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.includes(lang.toUpperCase()));
+  });
+}
+
+function setLang(l) {
+  lang = l;
+  applyLang();
+}
+
+function setFmt(el, f) {
+  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  fmt = f;
+}
+
+function setQuality(el, q) {
+  document.querySelectorAll('.qchip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  quality = q;
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+}
+
+// ─── CHAT HELPERS ──────────────────────────────────────────────────────────────
+function addMsg(text, type) {
+  const box = document.getElementById('chatBox');
+  const d = document.createElement('div');
+  d.className = `msg ${type}`;
+  d.id = type === 'thinking' ? 'thinkMsg' : '';
+  d.textContent = text;
+  box.appendChild(d);
+  box.scrollTop = box.scrollHeight;
+}
+function removeThinking() {
+  const el = document.getElementById('thinkMsg');
+  if (el) el.remove();
+}
+
+// ─── BRANDING INJECTION ────────────────────────────────────────────────────────
+function injectBranding(html, ibCode) {
+  const footer =
+    '<div id="__wt_brand" style="position:fixed;bottom:0;left:0;right:0;'
+    + 'background:linear-gradient(90deg,rgba(5,10,31,0.95),rgba(10,21,53,0.95));'
+    + 'padding:8px 20px;display:flex;align-items:center;justify-content:space-between;'
+    + 'border-top:1px solid rgba(108,92,231,0.25);z-index:99999;font-family:-apple-system,sans-serif;'
+    + 'backdrop-filter:blur(10px);">'
+    + '<img src="' + WELTRADE_LOGO + '" alt="Weltrade" style="height:26px;width:auto;">'
+    + '<span style="color:#4a4870;font-size:10px;">weltrade.com</span>'
+    + '<span style="color:#6c5ce7;font-size:10px;background:rgba(108,92,231,0.1);'
+    + 'padding:3px 10px;border-radius:12px;border:1px solid rgba(108,92,231,0.25);">' + ibCode + '</span>'
+    + '</div><div style="height:48px;"></div>';
+  return html.includes('</body>') ? html.replace('</body>', footer + '</body>') : html + footer;
+}
+
+// ─── NANO BANANA 2 BRIDGE ──────────────────────────────────────────────────────
+function openNanoBanana() {
+  const encoded = encodeURIComponent(lastNBPrompt);
+  window.open(`https://nano-banana2.co/generate/models/nano-banana-2?prompt=${encoded}`, '_blank');
+}
+
+function buildNBPrompt(userPrompt) {
+  return `Professional forex/CFD broker marketing ${fmt} for Weltrade. `
+    + `${userPrompt}. `
+    + `Style: premium financial advertising, dark background with vivid color accents, `
+    + `glossy metallic typography, modern fintech aesthetic. `
+    + `Include Weltrade logo, IB code ${document.getElementById('ibCode').value || 'IB-WL-0000'}, `
+    + `compelling offer headline, high-end visual composition. 4K quality.`;
+}
+
+// ─── GENERATING UI ─────────────────────────────────────────────────────────────
+function showGen() {
+  document.getElementById('previewBody').innerHTML = `
+    <div class="gen-view">
+      <div class="spinner"></div>
+      <div class="gen-steps">
+        <div class="gstep on" id="gs1">${T.gen1[lang]}</div>
+        <div class="gstep" id="gs2">${T.gen2[lang]}</div>
+        <div class="gstep" id="gs3">${T.gen3[lang]}</div>
+      </div>
+      <div class="gen-note">Using ${quality === 'ultra' ? '💎 Ultra' : quality === 'premium' ? '✦ Premium' : '⚡ Standard'} quality — ${quality === 'ultra' ? 'may take ~15s' : 'generating...'}</div>
+    </div>`;
+  let s = 1;
+  const iv = setInterval(() => {
+    if (s > 3) return clearInterval(iv);
+    if (s > 1) { const p = document.getElementById(`gs${s-1}`); if(p){p.classList.remove('on');p.classList.add('ok');} }
+    const c = document.getElementById(`gs${s}`);
+    if (c) c.classList.add('on');
+    s++;
+  }, 1100);
+}
+
+function showFrame(html) {
+  const wrap = document.createElement('div');
+  wrap.className = 'frame-wrap';
+  const iframe = document.createElement('iframe');
+  iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
+  iframe.style.cssText = 'width:100%;height:640px;border:none;display:block;background:#fff;';
+
+  // Use Blob URL — more reliable than srcdoc for large HTML with @import fonts
+  const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+  const blobUrl = URL.createObjectURL(blob);
+  iframe.src = blobUrl;
+  iframe.onload = () => setTimeout(() => URL.revokeObjectURL(blobUrl), 8000);
+
+  wrap.appendChild(iframe);
+  document.getElementById('previewBody').innerHTML = '';
+  document.getElementById('previewBody').appendChild(wrap);
+}
+
+// ─── MAIN SEND ─────────────────────────────────────────────────────────────────
+async function send() {
+  const input  = document.getElementById('msgInput');
+  const btn    = document.getElementById('sendBtn');
+  const text   = input.value.trim();
+  if (!text) return;
+
+  const apiKey = document.getElementById('apiKey').value.trim();
+  if (!apiKey) {
+    addMsg('⚠️ Please enter your Anthropic API key in the settings panel first.', 'bot');
+    return;
+  }
+
+  lastPrompt   = text;
+  lastNBPrompt = buildNBPrompt(text);
+  input.value  = '';
+  btn.disabled = true;
+
+  addMsg(text, 'user');
+  addMsg(T.thinking[lang], 'thinking');
+  showGen();
+
+  const ibCode = document.getElementById('ibCode').value || 'IB-WL-0000';
+  const matLang = document.getElementById('matLang').value;
+  const sys = getSystemPrompt(ibCode, matLang);
+
+  const maxTokens = quality === 'ultra' ? 6000 : quality === 'premium' ? 4500 : 3000;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: maxTokens,
+        system: sys,
+        messages: [{ role: 'user', content: `Create a ${fmt} for: ${text}` }]
+      })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok || data.error) {
+      removeThinking();
+      addMsg('❌ API Error: ' + (data.error?.message || `${res.status} ${res.statusText}`), 'bot');
+      document.getElementById('previewBody').innerHTML = '<div class="empty-view"><div class="e-icon">⚠</div><div class="e-title">API Error</div></div>';
+      btn.disabled = false;
+      return;
+    }
+
+    let html = data.content?.[0]?.text || '';
+    removeThinking();
+
+    if (html) {
+      // Aggressively strip ALL markdown code fences
+      html = html
+        .replace(/^[\s\S]*?```(?:html)?\s*\n/i, '')  // remove everything up to and including ```html
+        .replace(/\n?```[\s\S]*$/,'')                  // remove closing ``` and anything after
+        .trim();
+
+      // If still no doctype/html tag, it's likely not valid HTML
+      if (!html.includes('<')) {
+        addMsg(T.error[lang], 'bot');
+        document.getElementById('previewBody').innerHTML = '<div class="empty-view"><div class="e-icon">✦</div><div class="e-title">No HTML output</div><div class="e-sub">Try regenerating — sometimes the model wraps output incorrectly.</div></div>';
+        btn.disabled = false;
+        return;
+      }
+      html = injectBranding(html, ibCode);
+      generatedHTML = html;
+      addMsg(T.done[lang], 'bot');
+      showFrame(html);
+      document.getElementById('previewLabel').textContent = `— ${fmt} • ${quality} quality`;
+
+      const pa = document.getElementById('pActions');
+      pa.style.display = 'flex';
+
+      // Show NB button
+      const nbBtn = document.getElementById('nbBtn');
+      nbBtn.style.display = 'flex';
+
+      pa.querySelectorAll('[data-t]').forEach(el => {
+        const raw = el.getAttribute('data-t');
+        const m = raw.match(new RegExp(`"${lang}":\\s*"([^"]*)"`));
+        if (m) el.textContent = m[1];
+      });
+    } else {
+      addMsg(T.error[lang], 'bot');
+      document.getElementById('previewBody').innerHTML = '<div class="empty-view"><div class="e-icon">✦</div><div class="e-title">No output</div></div>';
+    }
+  } catch(e) {
+    removeThinking();
+    if (e instanceof TypeError && e.message.includes('fetch')) {
+      addMsg('❌ Network error: Run this file via a local web server (e.g. VS Code Live Server, npx serve .) — direct file:// access blocks API calls.', 'bot');
+    } else {
+      addMsg('❌ Error: ' + e.message, 'bot');
+    }
+    document.getElementById('previewBody').innerHTML = '<div class="empty-view"><div class="e-icon">⚠</div><div class="e-title">Connection error</div></div>';
+  }
+
+  btn.disabled = false;
+}
+
+function regen() {
+  if (lastPrompt) { document.getElementById('msgInput').value = lastPrompt; send(); }
+}
+
+function dl() {
+  if (!generatedHTML) return;
+  const ibCode = document.getElementById('ibCode').value || 'IB-WL-0000';
+  const blob = new Blob([generatedHTML], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `weltrade_${fmt}_${quality}_${ibCode}_${Date.now()}.html`;
+  a.click();
+}
+</script>
+</body>
+</html>
